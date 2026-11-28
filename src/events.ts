@@ -205,13 +205,13 @@ export let eventBus: EventBus | null = null;
 
 export function initEventBus() {
     try {
-        eventBus = getEventBus(MOD_DATA.name);
+        eventBus = window.ZOIS_CORE.getEventBus(MOD_DATA.name);
         eventBus.on("setSubscreen", async (data) => {
             const target = data.target;
             const isTrusted = data.isTrusted;
             if (target === undefined) return;
             if (target.startsWith(MOD_DATA.key + ":")) {
-                const currentSubscreen = getCurrentSubscreen();
+                let currentSubscreen = getCurrentSubscreen();
                 const mod = target.substring(0, MOD_DATA.key.length);
                 const subscreen = target.substring(MOD_DATA.key.length + 1);
                 if (currentSubscreen?.constructor?.name === subscreen) return;
@@ -220,7 +220,8 @@ export function initEventBus() {
                 if (isTrusted || await dialogsManager.confirm({ message: `Confirm the redirecting to modded subscreen ${target}` })) {
                     await PreferenceOpenSubscreen("Extensions");
                     await PreferenceSubscreenExtensionsOpen(mod, ["Online", "ChatRoom"]);
-                    setSubscreen(new s());
+                    currentSubscreen = getCurrentSubscreen();
+                    if (currentSubscreen?.constructor?.name !== s.name) setSubscreen(new s());
                 }
             }
         });

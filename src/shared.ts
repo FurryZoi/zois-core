@@ -101,7 +101,7 @@ function initMagicLinks() {
                         event.preventDefault();
 
                         if (link.href.startsWith("zc://open")) {
-                            const target = url.pathname.split("/").filter(Boolean)[1];
+                            const target = url.pathname.slice(1).split("/")[0];
                             if (target === undefined) return;
                             switch (target) {
                                 case "Admin": {

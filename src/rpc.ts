@@ -212,7 +212,7 @@ export let rpcBus: RPCBus | null = null;
 
 export function initRPCBus() {
     try {
-        rpcBus = getRPCBus(MOD_DATA.name);
+        rpcBus = window.ZOIS_CORE.getRPCBus(MOD_DATA.name);
         rpcBus?.expose("getModule", (payload) => {
             return modulesManager.get(payload);
         });

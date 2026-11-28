@@ -63,11 +63,12 @@ export let MOD_DATA: ModData;
 export async function bootstrap(modData: ModData): Promise<void> {
     MOD_DATA = modData;
     initModSdk();
+    
+    if (!window.ZOIS_CORE) await initShared();
+    
     initEventBus();
     initRPCBus();
-
-    if (!window.ZOIS_CORE) await initShared();
-
+    
     window.ZOIS_CORE.addDependent({
         coreVersion: version,
         modData: {
