@@ -2,8 +2,9 @@ import { MOD_DATA } from ".";
 import type { CoreSettings } from "./settings";
 import { logger } from "./logging";
 import { Shard } from "./shards";
-import { BaseSubscreen } from "./ui";
+import { BaseSubscreen, getCurrentSubscreen, setSubscreen } from "./ui";
 import { Locale } from "./localization";
+import { dialogsManager } from "./dialogs";
 
 export type EventCallback<T = any> = (data: T) => void;
 
@@ -202,10 +203,29 @@ export function getEventBus(id: string): EventBus {
 
 export let eventBus: EventBus | null = null;
 
-export function createEventBus() {
+export function initEventBus() {
     try {
         eventBus = getEventBus(MOD_DATA.name);
+        eventBus.on("setSubscreen", async (data) => {
+            const target = data.target;
+            const isTrusted = data.isTrusted;
+            if (target === undefined) return;
+            if (target.startsWith(MOD_DATA.key + ":")) {
+                const currentSubscreen = getCurrentSubscreen();
+                const mod = target.substring(0, MOD_DATA.key.length);
+                const subscreen = target.substring(MOD_DATA.key.length + 1);
+                if (currentSubscreen?.constructor?.name === subscreen) return;
+                const s = MOD_DATA.subscreens?.[subscreen];
+                if (s === undefined) return;
+                if (isTrusted || await dialogsManager.confirm({ message: `Confirm the redirecting to modded subscreen ${target}` })) {
+                    await PreferenceOpenSubscreen("Extensions");
+                    await PreferenceSubscreenExtensionsOpen(mod, ["Online", "ChatRoom"]);
+                    setSubscreen(new s());
+                }
+            }
+        });
+        logger.log("Initialized EventBus");
     } catch (e) {
-        logger.error("Failed to create EventBus:", e);
+        logger.error("Failed to initialize EventBus:", e);
     }
 }

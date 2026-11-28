@@ -1,6 +1,8 @@
 import { MOD_DATA } from "./index";
 import { logger } from "./logging";
+import { modulesManager } from "./modules";
 import { getSettings } from "./settings";
+import { getCurrentSubscreen } from "./ui";
 
 
 export enum HookPriority {
@@ -13,7 +15,7 @@ export enum HookPriority {
 
 export let modSdk: ModSDKModAPI;
 
-export function createModSdk(): void {
+export function initModSdk(): void {
     const coreSettings = getSettings();
     try {
         modSdk = bcModSdk.registerMod(
@@ -27,9 +29,26 @@ export function createModSdk(): void {
                 allowReplace: coreSettings.allowReplaceModSdk ?? false
             }
         );
-        logger.log(`Created mod sdk. allowReplace: ${coreSettings.allowReplaceModSdk ?? false}`);
+        hookFunction("GameKeyDown", HookPriority.ADD_BEHAVIOR, (args, next) => {
+            const currentSubscreen = getCurrentSubscreen();
+            if (CommonKey.IsPressed(args[0], "Escape") && !!currentSubscreen) {
+                currentSubscreen.exit();
+                return false;
+            }
+            const zcDialog = document.querySelector(".zcDialog");
+            if (zcDialog instanceof HTMLDivElement) {
+                zcDialog.focus();
+                return false;
+            }
+            return next(args);
+        });
+        hookFunction("ChatRoomSafewordRevert", HookPriority.OBSERVE, (args, next) => {
+            modulesManager.safeword();
+            return next(args);
+        })
+        logger.log(`Initialized mod sdk. allowReplace: ${coreSettings.allowReplaceModSdk ?? false}`);
     } catch (e) {
-        logger.error("Failed to create mod sdk:", e)
+        logger.error("Failed to initialize mod sdk:", e)
     }
 }
 

@@ -1,13 +1,14 @@
 import { ChangelogEntryTag } from "./changelogs";
 import { dialogsManager } from "./dialogs";
-import { createEventBus, eventBus } from "./events";
+import { initEventBus, eventBus } from "./events";
 import { loadLocalization, type Locale } from "./localization";
-import { createModSdk, hookFunction, HookPriority } from "./patching";
+import { initModSdk, hookFunction, HookPriority } from "./patching";
 import { getCurrentSubscreen, setSubscreen, SubscreenConstructor } from "./ui";
 import { initShared } from "./shared";
 import { version } from "../package.json";
 import { ModuleConstructor, ModuleLoadingStrategy, modulesManager } from "./modules";
 import { MigratorConstructor } from "./migration";
+import { initRPCBus, rpcBus } from "./rpc";
 
 
 export interface ModData {
@@ -61,8 +62,9 @@ export let MOD_DATA: ModData;
  */
 export async function bootstrap(modData: ModData): Promise<void> {
     MOD_DATA = modData;
-    createModSdk();
-    createEventBus();
+    initModSdk();
+    initEventBus();
+    initRPCBus();
 
     if (!window.ZOIS_CORE) await initShared();
 
@@ -74,44 +76,6 @@ export async function bootstrap(modData: ModData): Promise<void> {
             subscreens: undefined,
             migrators: undefined,
             onReady: undefined
-        }
-    });
-
-    hookFunction("GameKeyDown", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const currentSubscreen = getCurrentSubscreen();
-        if (CommonKey.IsPressed(args[0], "Escape") && !!currentSubscreen) {
-            currentSubscreen.exit();
-            return false;
-        }
-        const zcDialog = document.querySelector(".zcDialog");
-        if (zcDialog instanceof HTMLDivElement) {
-            zcDialog.focus();
-            return false;
-        }
-        return next(args);
-    });
-
-    hookFunction("ChatRoomSafewordRevert", HookPriority.OBSERVE, (args, next) => {
-        modulesManager.safeword();
-        return next(args);
-    })
-
-    eventBus?.on("setSubscreen", async (data) => {
-        const target = data.target;
-        const isTrusted = data.isTrusted;
-        if (target === undefined) return;
-        if (target.startsWith(MOD_DATA.key + ":")) {
-            const currentSubscreen = getCurrentSubscreen();
-            const mod = target.substring(0, MOD_DATA.key.length);
-            const subscreen = target.substring(MOD_DATA.key.length + 1);
-            if (currentSubscreen?.constructor?.name === subscreen) return;
-            const s = MOD_DATA.subscreens?.[subscreen];
-            if (s === undefined) return;
-            if (isTrusted || await dialogsManager.confirm({ message: `Confirm the redirecting to modded subscreen ${target}` })) {
-                await PreferenceOpenSubscreen("Extensions");
-                await PreferenceSubscreenExtensionsOpen(mod, ["Online", "ChatRoom"]);
-                setSubscreen(new s());
-            }
         }
     });
 

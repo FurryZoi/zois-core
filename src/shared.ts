@@ -9,6 +9,7 @@ import { initCssVars } from "./cssVars";
 import { logger } from "./logging";
 import { getSettings, registerSettingsSubscreen } from "./settings";
 import { createElement, Terminal } from "lucide";
+import { getRPCBus } from "./rpc";
 
 function setupLoginButton(): void {
     try {
@@ -232,6 +233,7 @@ export async function initShared(): Promise<void> {
     window.ZOIS_CORE = Object.freeze({
         version,
         getEventBus,
+        getRPCBus,
         getDependents,
         addDependent
     });

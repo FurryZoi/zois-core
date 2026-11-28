@@ -30,18 +30,20 @@ export class ModulesManager {
         }
     }
 
-    public get<T extends BaseModule>(name: string): T | undefined {
-        return this.modules.get(name) as T | undefined;
+    public get<T extends BaseModule>(name: string): Readonly<T> | null {
+        const module = this.modules.get(name) as T | undefined;
+        if (module === undefined) return null;
+        return Object.freeze(module);
     }
 
-    public getAll(): BaseModule[] {
-        return [...this.modules.values()];
+    public getAll(): Readonly<BaseModule>[] {
+        return [...this.modules.values().map((m) => Object.freeze(m))];
     }
 
-    public getLoaded(): BaseModule[] {
+    public getLoaded(): Readonly<BaseModule>[] {
         return [...this.loaded]
             .map((name) => this.get(name))
-            .filter((module) => module !== undefined);
+            .filter((module) => module !== null);
     }
 
     public isInitialized(name: string): boolean {

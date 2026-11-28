@@ -72,6 +72,10 @@
       "import": "./dist/events.js",
       "types": "./dist/types/events.d.ts"
     },
+    "./rpc": {
+      "import": "./dist/rpc.js",
+      "types": "./dist/types/rpc.d.ts"
+    },
     "./settings": {
       "import": "./dist/settings.js",
       "types": "./dist/types/settings.d.ts"
