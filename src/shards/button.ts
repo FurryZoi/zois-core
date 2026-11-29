@@ -6,7 +6,7 @@ import { Shard, ShardContext } from "./base";
 export interface ButtonShardContext extends ShardContext<"icon" | "text"> {
     text?: string
     fontSize?: number | "auto"
-    variant?: "outlined" | "filled"
+    variant?: "outlined" | "filled" | "playful"
     icon?: string | SVGElement
     iconAbsolutePosition?: boolean
     tooltip?: {
@@ -23,44 +23,39 @@ export class ButtonShard extends Shard<ButtonShardContext> {
         return {
             base: {
                 cursor: "pointer",
+                borderRadius: "min(1dvh, 0.5dvw)"
+            },
+            "[data-zc-variant=outlined]": {
                 background: "var(--tmd-element, white)",
                 color: "var(--tmd-text, black)",
-                border: "min(0.3dvh, 0.15dvw) solid var(--tmd-accent, rgb(34, 34, 34))",
-                borderRadius: "min(1dvh, 0.5dvw)",
+                border: "min(0.3dvh, 0.15dvw) solid var(--tmd-accent, rgb(34, 34, 34))"
             },
-            hover: {
+            "[data-zc-variant=outlined]:hover": {
                 background: "var(--tmd-element-hover, #ebf7fe)",
                 borderColor: "var(--tmd-accent-hover, #7dd3fc)",
                 color: "var(--tmd-accent-hover, #015a8c)"
             },
-            "> .tooltip": {
-                position: "absolute",
-                color: "var(--tmd-text, black)",
-                textAlign: "center",
-                padding: "0.3em 0.6em",
-                borderRadius: "4px",
-                background: "var(--tmd-element-hint, #e6e6e6)",
-                width: "max-content",
-                visibility: "hidden",
-                zIndex: "10"
-            },
-            "> .tooltip[position=left]": {
-                right: "calc(100% + 1vw)"
-            },
-            "> .tooltip[position=right]": {
-                left: "calc(100% + 1vw)"
-            },
-            ":hover .tooltip": {
-                visibility: "visible"
-            },
             "[data-zc-variant=filled]": {
                 background: "var(--tmd-accent, #111)",
-                border: "2px solid var(--tmd-accent, #111)",
+                border: "min(0.3dvh, 0.15dvw) solid var(--tmd-accent, #111)",
                 color: "var(--tmd-text, white)"
             },
             "[data-zc-variant=filled]:hover": {
                 background: "var(--tmd-accent-hover, none)",
                 color: "var(--tmd-text, black)"
+            },
+            "[data-zc-variant=playful]": {
+                background: "var(--tmd-element, white)",
+                color: "var(--tmd-text, black)",
+                boxShadow: "min(0.4dvh, 0.2dvw) min(0.4dvh, 0.2dvw) 0 var(--tmd-accent, rgb(34, 34, 34))",
+                border: "min(0.3dvh, 0.15dvw) solid var(--tmd-accent, rgb(34, 34, 34))",
+                fontWeight: "700",
+                transition: "transform 0.1s, box-shadow 0.1s"
+            },
+            "[data-zc-variant=playful]:hover": {
+                background: "var(--tmd-element-hover, #e4e4e4)",
+                transform: "translate(-1px, -1px)",
+                boxShadow: "min(0.6dvh, 0.3dvw) min(0.6dvh, 0.3dvw) 0 var(--tmd-accent, rgb(34, 34, 34))"
             },
             "> .external-link-icon": {
                 display: "flex",
