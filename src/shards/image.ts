@@ -1,3 +1,4 @@
+import { keydownManager } from "../ui";
 import { Shard, ShardContext } from "./base";
 
 export interface ImageShardContext extends ShardContext {
@@ -92,16 +93,15 @@ export class ImageShard extends Shard<ImageShardContext> {
             modalContent.style.transform = "scale(1)";
         }, 10);
 
-        const close = () => this.closeModal();
-
+        const close = () => {
+            unregisterEscape();
+            this.closeModal();
+        }
         closeBtn.addEventListener("click", close);
         this.modal.addEventListener("click", (e) => {
             if (e.target === this.modal) close();
         });
-
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") close();
-        }, { once: true });
+        const unregisterEscape = keydownManager.register("Escape", close);
     }
 
     private closeModal() {

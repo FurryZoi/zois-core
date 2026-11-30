@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { BaseProps } from "tsx-dom";
-import { getDynamicClass } from "./ui";
+import { getDynamicClass, keydownManager } from "./ui";
 import { createElement, X } from "lucide";
 
 interface DialogProps extends BaseProps {
@@ -209,8 +209,9 @@ export function DialogCloseButton(props: DialogCloseButtonProps) {
 export function createConfirmDialog({ message }: { message: string }): Promise<boolean> {
     return new Promise((resolve) => {
         const clear = () => {
+            unregisterEscape();
+            unregisterEnter();
             _dialog.remove();
-            document.removeEventListener("keydown", handleKeyDown, { capture: true });
         }
 
         const submit = () => {
@@ -223,16 +224,8 @@ export function createConfirmDialog({ message }: { message: string }): Promise<b
             resolve(false);
         }
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (e.key === "Enter") submit();
-            if (e.key === "Escape") cancel();
-        }
-
-        document.addEventListener("keydown", handleKeyDown, { capture: true });
+        const unregisterEscape = keydownManager.register("Escape", cancel);
+        const unregisterEnter = keydownManager.register("Enter", submit);
 
         const _dialog = (
             <Dialog>
@@ -246,15 +239,19 @@ export function createConfirmDialog({ message }: { message: string }): Promise<b
         _dialog.setAttribute("data-zc-dialog-type", "confirm");
 
         document.body.append(_dialog);
-        _dialog.showModal();
-    })
+        _dialog.addEventListener("cancel", (e) => {
+            e.preventDefault();
+        });
+        setTimeout(() => _dialog.showModal(), 0);
+    });
 }
 
 export function createPromptDialog({ message }: { message: string }): Promise<string | false> {
     return new Promise((resolve) => {
         const clear = () => {
+            unregisterEscape();
+            unregisterEnter();
             _dialog.remove();
-            document.removeEventListener("keydown", handleKeyDown, { capture: true });
         }
 
         const submit = () => {
@@ -267,16 +264,8 @@ export function createPromptDialog({ message }: { message: string }): Promise<st
             resolve(false);
         }
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (e.key === "Enter") submit();
-            if (e.key === "Escape") cancel();
-        }
-
-        document.addEventListener("keydown", handleKeyDown, { capture: true });
+        const unregisterEscape = keydownManager.register("Escape", cancel);
+        const unregisterEnter = keydownManager.register("Enter", submit);
 
         const input = (<DialogInput />) as HTMLInputElement;
 
@@ -293,8 +282,13 @@ export function createPromptDialog({ message }: { message: string }): Promise<st
         _dialog.setAttribute("data-zc-dialog-type", "prompt");
 
         document.body.append(_dialog);
-        _dialog.showModal();
-        input.focus();
+        _dialog.addEventListener("cancel", (e) => {
+            e.preventDefault();
+        });
+        setTimeout(() => {
+            _dialog.showModal();
+            input.focus();
+        }, 0);
     });
 }
 
@@ -307,8 +301,9 @@ export function createPickDialog<T>({
 }): Promise<T | false> {
     return new Promise((resolve) => {
         const clear = () => {
+            unregisterEscape();
+            unregisterEnter();
             _dialog.remove();
-            document.removeEventListener("keydown", handleKeyDown, { capture: true });
         }
 
         const submit = () => {
@@ -322,16 +317,8 @@ export function createPickDialog<T>({
             resolve(false);
         }
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (e.key === "Enter") submit();
-            if (e.key === "Escape") cancel();
-        }
-
-        document.addEventListener("keydown", handleKeyDown, { capture: true });
+        const unregisterEscape = keydownManager.register("Escape", cancel);
+        const unregisterEnter = keydownManager.register("Enter", submit);
 
         const select = (
             <DialogSelect>
@@ -354,16 +341,19 @@ export function createPickDialog<T>({
         _dialog.setAttribute("data-zc-dialog-type", "pick");
 
         document.body.append(_dialog);
-        _dialog.showModal();
-        select.focus();
+        setTimeout(() => {
+            _dialog.showModal();
+            select.focus();
+        }, 0);
     });
 }
 
 export function createPickPlayerDialog({ message = "Select players" }: { message?: string } = {}): Promise<number[] | false> {
     return new Promise((resolve) => {
         const clear = () => {
+            unregisterEscape();
+            unregisterEnter();
             _dialog.remove();
-            document.removeEventListener("keydown", handleKeyDown, { capture: true });
         }
 
         const cancel = () => {
@@ -376,19 +366,8 @@ export function createPickPlayerDialog({ message = "Select players" }: { message
             resolve([...selected]);
         }
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-                cancel();
-            }
-            if (e.key === "Enter") {
-                e.preventDefault();
-                e.stopPropagation();
-                submit();
-            }
-        }
-        document.addEventListener("keydown", handleKeyDown, { capture: true });
+        const unregisterEscape = keydownManager.register("Escape", cancel);
+        const unregisterEnter = keydownManager.register("Enter", submit);
 
         type Entry = { memberNumber: number; name: string; tags: string[] };
 
@@ -672,9 +651,12 @@ export function createPickPlayerDialog({ message = "Select players" }: { message
         _dialog.setAttribute("data-zc-dialog-type", "pick-player");
 
         document.body.append(_dialog);
-        _dialog.showModal();
-        search.focus();
-        render();
+        setTimeout(() => {
+            _dialog.showModal();
+            search.focus();
+            render();
+        }, 0);
+
     })
 }
 

@@ -2,7 +2,7 @@
 import { createElement, Crown, Heart } from "lucide";
 import { MOD_DATA, ModData } from ".";
 import { logger } from "./logging";
-import { getDynamicClass, getDynamicKeyframes } from "./ui";
+import { getDynamicClass, getDynamicKeyframes, keydownManager } from "./ui";
 import {
     Dialog,
     DialogButton,
@@ -248,23 +248,12 @@ export function showChangelogModal(): void {
 
     let dialog: HTMLDialogElement;
 
-    const close = () => {
-        document.removeEventListener("keydown", keyDownHandler, { capture: true });
-
+    keydownManager.register("Escape", () => {
         if (dialog.open) {
             dialog.close();
         }
-
         dialog.remove();
-    };
-
-    const keyDownHandler = (e: KeyboardEvent) => {
-        if (e.key !== "Escape") return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        close();
-    };
+    }, { once: true });
 
     const dialogContent = (
         <Dialog wide>
@@ -310,8 +299,6 @@ export function showChangelogModal(): void {
             close();
         }
     });
-
-    document.addEventListener("keydown", keyDownHandler, { capture: true });
 
     document.body.append(dialog);
     dialog.showModal();

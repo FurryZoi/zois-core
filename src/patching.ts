@@ -2,7 +2,7 @@ import { MOD_DATA } from "./index";
 import { logger } from "./logging";
 import { modulesManager } from "./modules";
 import { getSettings } from "./settings";
-import { getCurrentSubscreen } from "./ui";
+import { keydownManager } from "./ui";
 
 
 export enum HookPriority {
@@ -30,16 +30,7 @@ export function initModSdk(): void {
             }
         );
         hookFunction("GameKeyDown", HookPriority.ADD_BEHAVIOR, (args, next) => {
-            const currentSubscreen = getCurrentSubscreen();
-            if (CommonKey.IsPressed(args[0], "Escape") && !!currentSubscreen) {
-                currentSubscreen.exit();
-                return false;
-            }
-            const zcDialog = document.querySelector(".zcDialog");
-            if (zcDialog instanceof HTMLDivElement) {
-                zcDialog.focus();
-                return false;
-            }
+            if (keydownManager.handleKeydown(args[0].key)) return true;
             return next(args);
         });
         hookFunction("ChatRoomSafewordRevert", HookPriority.OBSERVE, (args, next) => {
@@ -48,7 +39,7 @@ export function initModSdk(): void {
         })
         logger.log(`Initialized mod sdk. allowReplace: ${coreSettings.allowReplaceModSdk ?? false}`);
     } catch (e) {
-        logger.error("Failed to initialize mod sdk:", e)
+        logger.error("Failed to initialize mod sdk:", e);
     }
 }
 

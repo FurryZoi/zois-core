@@ -13,6 +13,7 @@ import { logger } from "./logging";
 import exitIcon from "./assets/icons/exit.svg";
 import { eventBus } from "./events";
 import { Anchor } from "lucide";
+import { dialogsManager } from "./dialogs";
 
 export type Anchor = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -420,6 +421,54 @@ export function onClickOutside(element: HTMLElement, callback: (event: MouseEven
     };
 }
 
+export interface KeydownHandlerOptions {
+    once?: boolean
+}
+
+interface KeydownHandlerEntry {
+    key: KeyboardEvent["key"]
+    handler: () => void
+    once: boolean
+}
+
+export class KeydownManager {
+    private readonly handlers: KeydownHandlerEntry[] = [];
+
+    public register(key: KeyboardEvent["key"], handler: () => void, options: KeydownHandlerOptions = {}): () => void {
+        const entry: KeydownHandlerEntry = {
+            key,
+            handler,
+            once: options.once ?? false
+        };
+
+        this.handlers.push(entry);
+
+        return () => this.unregister(entry);
+    }
+
+    public handleKeydown(key: KeyboardEvent["key"]): boolean {
+        const entry = this.handlers.findLast((entry) => entry.key === key);
+        if (!entry) return false;
+
+        if (entry.once) {
+            this.unregister(entry);
+        }
+
+        entry.handler();
+        return true;
+    }
+
+    private unregister(entry: KeydownHandlerEntry): void {
+        const index = this.handlers.indexOf(entry);
+
+        if (index !== -1) {
+            this.handlers.splice(index, 1);
+        }
+    }
+}
+
+export const keydownManager = new KeydownManager();
+
 export function createTooltip(
     element: HTMLElement,
     items: { text: string; icon?: SVGElement | HTMLImageElement }[] | (() => ({ text: string; icon?: SVGElement | HTMLImageElement })[])
@@ -648,6 +697,8 @@ export function setPreviousSubscreen(): void {
 export abstract class BaseSubscreen {
     protected readonly setSubscreen = setSubscreen;
     protected readonly setPreviousSubscreen = setPreviousSubscreen;
+    private unregisterEscape: (() => void) | null = null;
+    protected exitConfirmationMessage: string | null = null;
 
     protected get currentSubscreen(): BaseSubscreen | null {
         return getCurrentSubscreen();
@@ -683,6 +734,7 @@ export abstract class BaseSubscreen {
     public load() {
         this.createSubscreenStackBar();
         this.createExitButton();
+        this.unregisterEscape = keydownManager.register("Escape", () => this.exit());
         this.onLoad?.();
         eventBus?.emit("subscreenLoaded", {
             subscreen: this
@@ -701,6 +753,7 @@ export abstract class BaseSubscreen {
      * You probably want to override {@link onUnload}, **do not** override `unload` if you don't understand what you're doing.
      */
     public unload() {
+        this.unregisterEscape?.();
         this.onUnload?.();
         eventBus?.emit("subscreenUnloaded", {
             subscreen: this
@@ -734,8 +787,17 @@ export abstract class BaseSubscreen {
      * You probably want to override {@link onExit}, **do not** override `exit` if you don't understand what you're doing.
      */
     public exit() {
-        this.onExit?.();
-        setPreviousSubscreen();
+        if (this.exitConfirmationMessage === null) {
+            this.onExit?.();
+            setPreviousSubscreen();
+            return;
+        }
+        dialogsManager.confirm({ message: this.exitConfirmationMessage }).then((result) => {
+            if (result) {
+                this.onExit?.();
+                setPreviousSubscreen();
+            }
+        });
     }
 
     /**
