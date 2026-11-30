@@ -61,6 +61,18 @@ export class ModuleContext {
         return this.registerCleanup(removePatch);
     }
 
+    public commandCombine(add: ICommand | ICommand[]) {
+        CommandCombine(add);
+        return this.registerCleanup(() => {
+            if (Array.isArray(add)) {
+                const tags = add.map((c) => c.Tag);
+                Commands = Commands.filter((c) => !tags.includes(c.Tag));
+            } else {
+                Commands = Commands.filter((c) => c.Tag !== add.Tag);
+            }
+        });
+    }
+
     public dispose(): void {
         if (this.disposed) return;
 
