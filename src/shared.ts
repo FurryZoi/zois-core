@@ -212,7 +212,7 @@ export function addDependent(dependent: DependentInfo): void {
     }
 }
 
-export async function initShared(): Promise<void> {
+export function initShared(): void {
     if (window.ZOIS_CORE) return;
 
     logger.log("Initializing zois-core shared environment");
@@ -224,9 +224,7 @@ export async function initShared(): Promise<void> {
         document.head.append(style);
     }
 
-    await waitFor(() => MainCanvas !== undefined);
     initCssVars();
-
     ServerIsLoggedInAsync().then(initToastThemes);
     initMagicLinks();
 

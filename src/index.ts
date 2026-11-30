@@ -9,6 +9,7 @@ import { version } from "../package.json";
 import { ModuleConstructor, ModuleLoadingStrategy, modulesManager } from "./modules";
 import { MigratorConstructor } from "./migration";
 import { initRPCBus, rpcBus } from "./rpc";
+import { logger } from "./logging";
 
 
 export interface ModData {
@@ -60,32 +61,33 @@ export let MOD_DATA: ModData;
  * Bootstraps the mod by initializing core systems and setting up essential hooks and event listeners.
  * @param modData - The mod configuration.
  */
-export async function bootstrap(modData: ModData): Promise<void> {
+export function bootstrap(modData: ModData): void {
     MOD_DATA = modData;
-    initModSdk();
-    
-    if (!window.ZOIS_CORE) await initShared();
-    
-    initEventBus();
-    initRPCBus();
-    
-    window.ZOIS_CORE.addDependent({
-        coreVersion: version,
-        modData: {
-            ...modData,
-            modules: undefined,
-            subscreens: undefined,
-            migrators: undefined,
-            onReady: undefined
-        }
-    });
+    logger.log("Zzzzzz.... Waiting for GameReadyState.load");
+    GameReadyState.load.then(async () => {
+        initModSdk();
+        if (!window.ZOIS_CORE) initShared();
+        initEventBus();
+        initRPCBus();
 
-    modulesManager.registerModules();
-    modulesManager.loadByStrategy(ModuleLoadingStrategy.BEFORE_LOGIN);
-    await ServerIsLoggedInAsync();
-    await loadLocalization();
-    modulesManager.loadByStrategy(ModuleLoadingStrategy.AFTER_LOGIN);
-    if (modData.onReady) modData.onReady();
+        window.ZOIS_CORE.addDependent({
+            coreVersion: version,
+            modData: {
+                ...modData,
+                modules: undefined,
+                subscreens: undefined,
+                migrators: undefined,
+                onReady: undefined
+            }
+        });
+
+        modulesManager.registerModules();
+        modulesManager.loadByStrategy(ModuleLoadingStrategy.BEFORE_LOGIN);
+        await ServerIsLoggedInAsync();
+        await loadLocalization();
+        modulesManager.loadByStrategy(ModuleLoadingStrategy.AFTER_LOGIN);
+        if (modData.onReady) modData.onReady();
+    });
 }
 
 export function sleep(ms: number): Promise<() => {}> {
