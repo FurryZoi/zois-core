@@ -1,14 +1,13 @@
 import { ChangelogEntryTag } from "./changelogs";
-import { dialogsManager } from "./dialogs";
-import { initEventBus, eventBus } from "./events";
+import { initEventBus } from "./events";
 import { loadLocalization, type Locale } from "./localization";
-import { initModSdk, hookFunction, HookPriority } from "./patching";
-import { getCurrentSubscreen, setSubscreen, SubscreenConstructor } from "./ui";
+import { initModSdk } from "./patching";
+import { SubscreenConstructor } from "./ui";
 import { initShared } from "./shared";
 import { version } from "../package.json";
 import { ModuleConstructor, ModuleLoadingStrategy, modulesManager } from "./modules";
 import { MigratorConstructor } from "./migration";
-import { initRPCBus, rpcBus } from "./rpc";
+import { initRPCBus } from "./rpc";
 import { logger } from "./logging";
 
 

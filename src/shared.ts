@@ -1,6 +1,6 @@
 import { dialogsManager } from "./dialogs";
 import { eventBus, getEventBus } from "./events";
-import { version, waitFor } from "./index";
+import { version } from "./index";
 import { hookFunction, HookPriority } from "./patching";
 import { openCoreSettingsDialog } from "./settingsDialog";
 import styles from "./styles.css";

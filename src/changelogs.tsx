@@ -4,10 +4,7 @@ import { MOD_DATA, ModData } from ".";
 import { logger } from "./logging";
 import { getDynamicClass, getDynamicKeyframes, keydownManager } from "./ui";
 import {
-    Dialog,
-    DialogButton,
-    DialogButtons,
-    DialogCloseButton
+    Dialog, DialogCloseButton
 } from "./dialogs";
 import handIcon from "./assets/icons/hand.svg";
 

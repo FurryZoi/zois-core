@@ -15,7 +15,6 @@ import bottleSvg from "../assets/icons/toast-themes/abdl/bottle.svg";
 import diaperSvg from "../assets/icons/toast-themes/abdl/diaper.svg";
 import teddySvg from "../assets/icons/toast-themes/abdl/teddy.svg";
 import { hookFunction, HookPriority } from "../patching";
-import { logger } from "../logging";
 
 const FIXED_UNIT = 10;
 
@@ -199,7 +198,6 @@ export class AbdlToastTheme extends ToastTheme {
         hookFunction("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
             if (this.isUnlocked) return next(args);
             const [data] = args;
-            logger.debug(data);
             if (data.Name.toLowerCase() === NURSERY_ROOM_NAME.toLowerCase()) this.unlock();
             return next(args);
         });

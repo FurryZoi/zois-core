@@ -1,4 +1,3 @@
-import { createElement, X } from "lucide";
 import { getDynamicClass } from "./ui";
 import { ToastRenderData, ToastType } from "./toast-themes/base";
 import { getActiveToastThemeId, isToastThemeUnlocked, setActiveToastTheme, themes } from "./toasts";
