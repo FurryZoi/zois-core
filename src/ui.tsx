@@ -7,7 +7,11 @@ import {
     CardShard, SelectShardContext, SelectShard, ContainerShardContext, ContainerShard, Shard,
     ExtensionsStorageBarShardContext, ExtensionsStorageBarShard,
     FileInputShard,
-    FileInputShardContext
+    FileInputShardContext,
+    FlexContainerShardContext,
+    GridContainerShardContext,
+    GridContainerShard,
+    FlexContainerShard
 } from "./shards";
 import { logger } from "./logging";
 import exitIcon from "./assets/icons/exit.svg";
@@ -915,7 +919,7 @@ export abstract class BaseSubscreen {
     }
 
     public createFromShard(shard: Shard) {
-        const htmlElement = shard.mount() as HTMLElement;
+        const htmlElement = shard.mount();
         return htmlElement;
     }
 
@@ -1040,6 +1044,18 @@ export abstract class BaseSubscreen {
 
     public createContainer(ctx: ContainerShardContext): HTMLDivElement {
         const shard = new ContainerShard(ctx);
+        const htmlElement = shard.mount() as HTMLDivElement;
+        return htmlElement;
+    }
+
+    public createFlexContainer(ctx: FlexContainerShardContext): HTMLDivElement {
+        const shard = new FlexContainerShard(ctx);
+        const htmlElement = shard.mount() as HTMLDivElement;
+        return htmlElement;
+    }
+
+    public createGridContainer(ctx: GridContainerShardContext): HTMLDivElement {
+        const shard = new GridContainerShard(ctx);
         const htmlElement = shard.mount() as HTMLDivElement;
         return htmlElement;
     }
