@@ -248,12 +248,12 @@ export function showChangelogModal(): void {
 
     let dialog: HTMLDialogElement;
 
-    keydownManager.register("Escape", () => {
+    const unregisterEscape = keydownManager.register("Escape", () => {
         if (dialog.open) {
             dialog.close();
         }
         dialog.remove();
-    }, { once: true });
+    });
 
     const dialogContent = (
         <Dialog wide>
@@ -266,7 +266,7 @@ export function showChangelogModal(): void {
                         {MOD_DATA.name} · {versions.length} releases
                     </span>
                 </div>
-                <DialogCloseButton onClick={close} />
+                <DialogCloseButton onClick={() => dialog.close()} />
             </div>
             <div class={scrollClassName}>
                 {versions.length === 0 && (
@@ -291,12 +291,15 @@ export function showChangelogModal(): void {
 
     dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
-        close();
+    });
+
+    dialog.addEventListener("close", () => {
+        unregisterEscape();
     });
 
     dialog.addEventListener("click", (e) => {
         if (e.target === dialog) {
-            close();
+            dialog.close();
         }
     });
 
