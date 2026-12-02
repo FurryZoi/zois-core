@@ -7,8 +7,8 @@ export interface InputShardContext extends ShardContext {
     placeholder?: string
     textArea?: boolean
     fontSize?: number | "auto"
-    onChange?: () => void
-    onInput?: () => void
+    onChange?: (event: Event) => void
+    onInput?: (event: Event) => void
     isDisabled?: () => boolean
 }
 
@@ -22,13 +22,13 @@ export class InputShard extends Shard<InputShardContext> {
         setFontFamily(input, MOD_DATA.fontFamily);
 
         if (typeof isDisabled === "function" && isDisabled()) input.classList.add("zcDisabled");
-        input.addEventListener("change", () => {
+        input.addEventListener("change", (event) => {
             if (typeof isDisabled === "function" && isDisabled()) return input.classList.add("zcDisabled");
-            if (typeof onChange === "function") onChange();
+            if (typeof onChange === "function") onChange(event);
         });
-        input.addEventListener("input", () => {
+        input.addEventListener("input", (event) => {
             if (typeof isDisabled === "function" && isDisabled()) return input.classList.add("zcDisabled");
-            if (typeof onInput === "function") onInput();
+            if (typeof onInput === "function") onInput(event);
         });
         return {
             base: input

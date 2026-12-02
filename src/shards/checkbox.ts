@@ -10,7 +10,7 @@ export interface CheckboxShardContext extends ShardContext<"checkbox" | "label">
         text: string
         icon?: SVGElement | HTMLImageElement
     }[]
-    onChange?: () => void;
+    onChange?: (event: Event) => void;
     isDisabled?: () => boolean;
 }
 
@@ -160,12 +160,12 @@ export class CheckboxShard extends Shard<CheckboxShardContext> {
             wrapper.classList.add("zcDisabled");
         }
 
-        input.addEventListener("change", () => {
+        input.addEventListener("change", (event) => {
             if (typeof isDisabled === "function" && isDisabled()) {
                 input.checked = !input.checked;
                 return;
             }
-            if (typeof onChange === "function") onChange();
+            if (typeof onChange === "function") onChange(event);
 
             if (input.checked) {
                 // TODO: Fix animation glitch or get rid of this part
