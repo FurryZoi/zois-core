@@ -118,7 +118,8 @@ export function importAppearance(
     bundleToAttach: Item[],
     include: IncludeType[] = ["Cosplay", "Binds", "Collar", "Locks"],
     characterValidate: Character = C,
-    ignoreAccessValidation: boolean = false
+    ignoreAccessValidation: boolean = false,
+    push: boolean = true
 ): void {
     bundleToAttach = bundleToAttach.filter((i) => !!i && !isBody(i));
     if (!include.includes("Cosplay")) bundleToAttach = bundleToAttach.filter((i) => !isCosplay(i));
@@ -174,7 +175,7 @@ export function importAppearance(
     }
 
     CharacterRefresh(C);
-    if (!C.IsNpc()) ChatRoomCharacterUpdate(C);
+    if (!C.IsNpc() && push) ChatRoomCharacterUpdate(C);
 }
 
 export function validationCanAccessCheck(C: Character, group: AssetGroupName, asset: Asset): boolean {
