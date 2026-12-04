@@ -172,7 +172,7 @@ class MessagesManager {
 							if (responseDto) {
 								const validationResult = await validateData(data.data, responseDto);
 								if (!validationResult.isValid) {
-									logger.warn(`DTO Failure:`, validationResult);
+									logger.warn(`DTO Failure:`, validationResult, data.data);
 									resolve({
 										isError: true
 									});
@@ -210,7 +210,7 @@ class MessagesManager {
 						if (responseDto) {
 							const validationResult = await validateData(data.data, responseDto);
 							if (!validationResult.isValid) {
-								logger.warn(`DTO Failure:`, validationResult);
+								logger.warn(`DTO Failure:`, validationResult, data.data);
 								resolve({
 									isError: true
 								});
@@ -308,7 +308,7 @@ class MessagesManager {
 					if (dto) {
 						const validationResult = await validateData(data.data, dto);
 						if (!validationResult.isValid) {
-							logger.warn(`DTO Failure:`, validationResult);
+							logger.warn(`DTO Failure:`, validationResult, data.data);
 							return;
 						}
 					}
@@ -341,7 +341,7 @@ class MessagesManager {
 				if (typeof data.requestId !== "string") return;
 				const validationResult = await validateData(data.data, dto);
 				if (dto && !validationResult.isValid) {
-					logger.warn(`DTO Failure:`, validationResult);
+					logger.warn(`DTO Failure:`, validationResult, data.data);
 					return next(args);
 				}
 				const _data = _listener?.(data.data, beep.MemberNumber, beep.MemberName);
@@ -405,7 +405,7 @@ class MessagesManager {
 			) {
 				const validationResult = await validateData(_message.Dictionary.data, dto);
 				if (dto && !validationResult.isValid) {
-					logger.warn(`DTO Failure:`, validationResult);
+					logger.warn(`DTO Failure:`, validationResult, _message.Dictionary.data);
 					return next(args);
 				}
 				_listener?.(_message.Dictionary.data, sender);
