@@ -214,7 +214,40 @@ export function initRPCBus() {
     try {
         rpcBus = window.ZOIS_CORE.getRPCBus(MOD_DATA.name);
         rpcBus?.expose("getModule", (payload) => {
-            return modulesManager.get(payload);
+            const module = modulesManager.get(payload);
+            if (!module) return null;
+
+            const boundMethods = new WeakMap<Function, Function>();
+
+            return new Proxy(module, {
+                get(target, property) {
+                    const value = Reflect.get(target, property, target);
+
+                    if (typeof value !== "function") return value;
+
+                    if (!boundMethods.has(value)) {
+                        boundMethods.set(value, value.bind(target));
+                    }
+
+                    return boundMethods.get(value);
+                },
+
+                set() {
+                    return false;
+                },
+
+                deleteProperty() {
+                    return false;
+                },
+
+                defineProperty() {
+                    return false;
+                },
+
+                setPrototypeOf() {
+                    return false;
+                }
+            });
         });
         logger.log("Initialized RPCBus");
     } catch (e) {

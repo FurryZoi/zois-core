@@ -848,7 +848,7 @@ export abstract class BaseSubscreen {
         });
     }
 
-    public createSubscreenStackBar() {
+    public createSubscreenStackBar(): HTMLElement | undefined {
         const stack = [...subscreenStack];
         if (stack.length === 0) return;
 

@@ -5,7 +5,7 @@ import { initModSdk } from "./patching";
 import { SubscreenConstructor } from "./ui";
 import { initShared } from "./shared";
 import { version } from "../package.json";
-import { ModuleConstructor, ModuleLoadingStrategy, modulesManager } from "./modules";
+import { BaseModule, ModuleConstructor, ModuleLoadingStrategy, modulesManager } from "./modules";
 import { MigratorConstructor } from "./migration";
 import { initRPCBus } from "./rpc";
 import { logger } from "./logging";
@@ -20,7 +20,7 @@ export interface ModData {
     chatMessageBackground?: string
     chatMessageColor?: string
     fontFamily?: string
-    modules?: Record<string, ModuleConstructor>
+    modules?: Record<string, BaseModule>
     migrators?: Record<string, MigratorConstructor>
     subscreens?: Record<string, SubscreenConstructor>
     localization?: {

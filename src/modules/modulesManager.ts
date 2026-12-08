@@ -14,18 +14,11 @@ export class ModulesManager {
     private readonly contexts: Map<string, ModuleContext> = new Map();
 
     public registerModules(): void {
-        const modules = Object.values(MOD_DATA.modules ?? {}).map((Module) => {
-            return new Module();
-        });
-
-        for (const module of modules) {
-            const name = module.constructor.name;
-
+        for (const [name, module] of Object.entries(MOD_DATA.modules ?? {})) {
             if (this.modules.has(name)) {
                 logger.error(`Module "${name}" is already registered`);
                 continue;
             }
-
             this.modules.set(name, module);
         }
     }
