@@ -1,6 +1,6 @@
 {
   "name": "zois-core",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Library for developing mods for BC. It includes the tools that I consider necessary. The library is being developed mostly for personal use in my mods.",
   "bin": {
     "zois-core": "dist/scripts/zois-core.js"
