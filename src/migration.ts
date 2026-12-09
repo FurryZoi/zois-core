@@ -9,10 +9,10 @@ export abstract class BaseMigrator {
     public abstract migrate(): void;
 }
 
-export function runMigrations(savedVersion: string): void {
+export function runMigrations(savedVersion: string): BaseMigrator[] {
     const migrations: BaseMigrator[] = Object.values(
         MOD_DATA.migrators ?? {}
-    ).map((Migrator: MigratorConstructor): BaseMigrator => new Migrator());
+    ).map((Migrator) => new Migrator());
 
     migrations.sort((a, b) => {
         if (isVersionNewer(a.migrationVersion, b.migrationVersion)) {
@@ -26,6 +26,7 @@ export function runMigrations(savedVersion: string): void {
         return 0;
     });
 
+    const migrationsApplied: BaseMigrator[] = [];
     for (const migrator of migrations) {
         if (!isVersionNewer(migrator.migrationVersion, savedVersion)) {
             continue;
@@ -37,10 +38,12 @@ export function runMigrations(savedVersion: string): void {
 
         try {
             migrator.migrate();
+            migrationsApplied.push(migrator);
             logger.log(`Applied migration to version "${migrator.migrationVersion}"`);
         } catch (error: unknown) {
             logger.error(`Failed to apply migration to version "${migrator.migrationVersion}":`, error);
-            return;
         }
     }
+
+    return migrationsApplied;
 }
