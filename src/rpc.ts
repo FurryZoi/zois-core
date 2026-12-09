@@ -1,6 +1,6 @@
 import { MOD_DATA } from ".";
 import { logger } from "./logging";
-import { BaseModule, modulesManager } from "./modules";
+import { BaseModule, createExposeProxy, ExposePolicyOptions, getExposePolicy, modulesManager } from "./modules";
 
 export interface RPCFunctionMap {
     "getModule": {
@@ -214,41 +214,10 @@ export function initRPCBus() {
     try {
         rpcBus = window.ZOIS_CORE.getRPCBus(MOD_DATA.name);
         rpcBus?.expose("getModule", (payload) => {
-            const module = modulesManager.get(payload);
-            if (!module) return null;
-
-            const boundMethods = new WeakMap<Function, Function>();
-
-            return new Proxy(module, {
-                get(target, property) {
-                    const value = Reflect.get(target, property, target);
-
-                    if (typeof value !== "function") return value;
-
-                    if (!boundMethods.has(value)) {
-                        boundMethods.set(value, value.bind(target));
-                    }
-
-                    return boundMethods.get(value);
-                },
-
-                set() {
-                    return false;
-                },
-
-                deleteProperty() {
-                    return false;
-                },
-
-                defineProperty() {
-                    return false;
-                },
-
-                setPrototypeOf() {
-                    return false;
-                }
-            });
-        });
+            const module = modulesManager.get(payload)
+            if (!module) return null
+            return createExposeProxy(module)
+        })
         logger.log("Initialized RPCBus");
     } catch (e) {
         logger.error("Failed to initialize RPCBus:", e);
